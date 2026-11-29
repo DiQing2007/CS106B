@@ -1,40 +1,88 @@
 #include "RobinHoodHashTable.h"
+#include<algorithm>
 using namespace std;
 
 RobinHoodHashTable::RobinHoodHashTable(HashFunction<string> hashFn) {
-    /* TODO: Delete this comment, then implement this function. */
-    (void) hashFn;
+    this->hashFuction = std::move(hashFn);
+    this->elemsNumbers = 0;
+    this->slotNumbers = hashFn.numSlots();
+    this->elems = new Slot[this->slotNumbers];
+    for(int i = 0; i < this->slotNumbers; ++i) {
+        this->elems[i].distance = EMPTY_SLOT;
+    }
 }
 
 RobinHoodHashTable::~RobinHoodHashTable() {
-    /* TODO: Delete this comment, then implement this function. */
+    delete [] elems;
+    this->elems = nullptr;
 }
 
 int RobinHoodHashTable::size() const {
-    /* TODO: Delete this comment and the next line, then implement this function. */
-    return -1;
+    return this->elemsNumbers;
 }
 
 bool RobinHoodHashTable::isEmpty() const {
-    /* TODO: Delete this comment and the next line, then implement this function. */
-    return false;
+    return this->elemsNumbers == 0;
 }
 
 bool RobinHoodHashTable::insert(const string& elem) {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashresult = this->hashFuction(elem);
+    if(this->elemsNumbers == this->slotNumbers) {
+        return false;
+    }
+    if(this->contains(elem)) {
+        return false;
+    }
+    for (int i = 0; i < this->slotNumbers; ++i) {
+        if(this->elems[(hashresult + i) % this->slotNumbers].distance == EMPTY_SLOT) {
+            this->elems[(hashresult + i) % this->slotNumbers].value = elem;
+            this->elems[(hashresult + i) % this->slotNumbers].distance = i;
+            this->elemsNumbers++;
+            return true;
+        }
+        else if(this->elems[(hashresult + i) % this->slotNumbers].distance < i) {
+            auto tmp = this->elems[(hashresult + i) % this->slotNumbers];
+            this->elems[(hashresult + i) % this->slotNumbers].distance = i;
+            this->elems[(hashresult + i) % this->slotNumbers].value = elem;
+            int j = i + 1;
+            for(; this->elems[(hashresult + j) % this->slotNumbers].distance != EMPTY_SLOT; ++j) {
+                tmp.distance++;
+                if(this->elems[(hashresult + j) % this->slotNumbers].distance < tmp.distance) {
+                    swap(tmp,this->elems[(hashresult + j) % this->slotNumbers]);
+                }
+            }
+            tmp.distance++;
+            swap(this->elems[(hashresult + j) % this->slotNumbers], tmp);
+            this->elemsNumbers++;
+            return true;
+        }
+    }
     return false;
 }
 
 bool RobinHoodHashTable::contains(const string& elem) const {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashresult = this->hashFuction(elem);
+    for (int i = 0; i <= this->elems[(hashresult + i) % this->slotNumbers].distance; ++i) {
+        if(this->elems[(hashresult + i) % this->slotNumbers].value == elem) {
+            return true;
+        }
+    }
     return false;
 }
 
 bool RobinHoodHashTable::remove(const string& elem) {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashresult = this->hashFuction(elem);
+    for (int i = 0; i <= this->elems[(hashresult + i) % this->slotNumbers].distance; ++i) {
+        if(this->elems[(hashresult + i) % this->slotNumbers].value == elem) {
+            this->elems[(hashresult + i) % this->slotNumbers].distance = EMPTY_SLOT;
+            for(int j = i; this->elems[(hashresult + j + 1) % this->slotNumbers].distance != EMPTY_SLOT && this->elems[(hashresult + j + 1) % this->slotNumbers].distance != 0; ++j) {
+                this->elems[(hashresult + j + 1) % this->slotNumbers].distance--;
+                swap(this->elems[(hashresult + j + 1) % this->slotNumbers], this->elems[(hashresult + j) % this->slotNumbers]);
+            }
+            this->elemsNumbers--;
+            return true;
+        }
+    }
     return false;
 }
 
@@ -1137,7 +1185,7 @@ PROVIDED_TEST("Stress Test: Inserts/searches/deletes work in expected time O(1).
 #include "Demos/Timer.h"
 #include <fstream>
 PROVIDED_TEST("Stress Test: Handles large workflows with little free space (should take at most five seconds)") {
-    SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
+    //SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
 
     Vector<string> english;
     ifstream input("res/EnglishWords.txt");

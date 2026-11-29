@@ -1,37 +1,94 @@
 #include "HeapPQueue.h"
+#include <algorithm>
 using namespace std;
 
 HeapPQueue::HeapPQueue() {
-    /* TODO: Implement this. */
+    this->elems = new DataPoint[this->INITIAL_SIZE];
+    this->logicalSize = 0;
+    this->allocatedSize = this->INITIAL_SIZE;
 }
 
 HeapPQueue::~HeapPQueue() {
-    /* TODO: Implement this. */
+    delete [] this->elems;
 }
 
 int HeapPQueue::size() const {
-    /* TODO: Delete the next line and implement this. */
-    return 0;
+    return this->logicalSize;
 }
 
 bool HeapPQueue::isEmpty() const {
-    /* TODO: Delete the next line and implement this. */
-    return 0;
+    return this->logicalSize == 0;
 }
-
+void HeapPQueue::expandArray() {
+    auto tmp = new DataPoint[2 * this->allocatedSize];
+    for(int i = 1; i < this->allocatedSize; i++) {
+        tmp[i] = this->elems[i];
+    }
+    delete [] this->elems;
+    this->elems = tmp;
+    tmp = nullptr;
+    this->allocatedSize *= 2;
+    return;
+}
 void HeapPQueue::enqueue(const DataPoint& data) {
-    /* TODO: Delete the next line and implement this. */
-    (void) data;
+    if(this->logicalSize + 1 == this->allocatedSize) {
+        this->expandArray();
+    }
+    this->elems[++this->logicalSize] = data;
+    int idx = this->logicalSize;
+    while (idx > 1) {
+        if(this->elems[idx].weight < this->elems[idx / 2].weight) {
+            swap(this->elems[idx], this->elems[idx / 2]);
+            idx /= 2;
+            continue;
+        }
+        break;
+    }
+    return;
 }
 
 DataPoint HeapPQueue::peek() const {
-    /* TODO: Delete the next line and implement this. */
-    return {};
+    if(this->isEmpty()) {
+        error("trying to get a value from a empty queue");
+    }
+    return this->elems[1];
 }
 
 DataPoint HeapPQueue::dequeue() {
-    /* TODO: Delete the next line and implement this. */
-    return {};
+    if(this->isEmpty()) {
+        error("dequeue a empty queue");
+    }
+    auto returnValue = this->elems[1];
+    int idx = this->logicalSize;
+    swap(this->elems[idx], this->elems[1]);
+    this->logicalSize--;
+    idx = 1;
+    while (idx * 2 <= this->logicalSize) {
+        if(idx * 2 + 1 <= this->logicalSize) {
+            bool isLeftLargerThanRight = this->elems[idx * 2].weight > this->elems[idx * 2 + 1].weight;
+            if(this->elems[idx].weight > this->elems[idx * 2].weight && !isLeftLargerThanRight) {
+                swap(this->elems[idx], this->elems[idx * 2]);
+                idx = idx * 2;
+            }
+            else if(this->elems[idx].weight > this->elems[idx * 2 + 1].weight) {
+                swap(this->elems[idx], this->elems[idx * 2 + 1]);
+                idx = idx * 2 + 1;
+            }
+            else {
+                break;
+            }
+        }
+        else {
+            if(this->elems[idx].weight > this->elems[idx * 2].weight) {
+                swap(this->elems[idx], this->elems[idx * 2]);
+                idx = idx * 2;
+            }
+            else {
+                break;
+            }
+        }
+    }
+    return returnValue;
 }
 
 /* This function is purely for you to use during testing. You can have it do whatever
@@ -54,7 +111,30 @@ void HeapPQueue::printDebugInfo() {
 /* TODO: Add your own custom tests here! */
 
 
+STUDENT_TEST("Interleave enqueue and dequeue on a non-empty heap") {
+    HeapPQueue pq;
 
+    pq.enqueue({"A", 5});
+    pq.enqueue({"B", 3});
+    pq.enqueue({"C", 8});
+
+    EXPECT_EQUAL(pq.dequeue(), {"B", 3});
+
+    pq.enqueue({"D", 1});
+    EXPECT_EQUAL(pq.peek(), {"D", 1});
+    EXPECT_EQUAL(pq.size(), 3);
+
+    EXPECT_EQUAL(pq.dequeue(), {"D", 1});
+
+    pq.enqueue({"E", 6});
+
+    EXPECT_EQUAL(pq.dequeue(), {"A", 5});
+    EXPECT_EQUAL(pq.dequeue(), {"E", 6});
+    EXPECT_EQUAL(pq.dequeue(), {"C", 8});
+
+    EXPECT_EQUAL(pq.size(), 0);
+    EXPECT(pq.isEmpty());
+}
 
 
 

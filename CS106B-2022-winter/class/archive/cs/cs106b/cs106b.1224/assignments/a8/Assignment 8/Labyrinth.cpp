@@ -2,12 +2,63 @@
 using namespace std;
 
 bool isPathToFreedom(MazeCell* start, const string& moves) {
-    /* TODO: Delete this comment and the next few lines, then implement
-     * this function.
-     */
-    (void) start;
-    (void) moves;
-    return false;
+    bool IsPotion = false;
+    bool IsSpellbook = false;
+    bool IsWand = false;
+
+
+    for(char tmp: moves) {
+        switch (start->whatsHere) {
+        case Item::POTION:
+        IsPotion = true;
+        break;
+        case Item::SPELLBOOK:
+        IsSpellbook = true;
+        break;
+        case Item::WAND:
+        IsWand = true;
+        break;
+        case Item::NOTHING:
+        break;
+        }
+        switch (tmp){
+        case 'N':
+            start = start->north;
+            break;
+        case 'S':
+            start = start->south;
+            break;
+        case 'E':
+            start = start->east;
+            break;
+        case 'W':
+            start = start->west;
+            break;
+        }
+        if (start == nullptr) {
+            return false;
+        }
+    }
+    switch (start->whatsHere) {
+        case Item::POTION:
+        IsPotion = true;
+        break;
+        case Item::SPELLBOOK:
+        IsSpellbook = true;
+        break;
+        case Item::WAND:
+        IsWand = true;
+        break;
+        case Item::NOTHING:
+        break;
+        }
+    if (IsPotion && IsWand && IsSpellbook) {
+        return true;
+    }
+    else {
+        return false;
+    }
+
 }
 
 

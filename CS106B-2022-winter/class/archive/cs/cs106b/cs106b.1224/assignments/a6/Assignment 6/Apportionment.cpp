@@ -1,11 +1,29 @@
 #include "Apportionment.h"
+#include "HeapPQueue.h"
+#include<cmath>
 using namespace std;
 
 Map<string, int> apportion(const Map<string, int>& populations, int numSeats) {
-    /* TODO: Delete this line and the lines below it, then implement this function. */
-    (void) populations;
-    (void) numSeats;
-    return {};
+    if(numSeats < populations.size()) {
+        error("Seats < states");
+    }
+    HeapPQueue qeue;
+    Map<string, int> seatsTable;
+    for(auto tmp: populations) {
+        qeue.enqueue(DataPoint{tmp, - populations[tmp] / sqrt(2)});
+        seatsTable.put(tmp, 1);
+    }
+    int statesNmuber = populations.size();
+    numSeats -= statesNmuber;
+    while(numSeats != 0) {
+        auto maxValue = qeue.dequeue();
+        seatsTable[maxValue.name]++;
+        maxValue.weight = - populations[maxValue.name] / sqrt(seatsTable[maxValue.name] * (seatsTable[maxValue.name] + 1));
+        qeue.enqueue(maxValue);
+        numSeats--;
+    }
+    return seatsTable;
+
 }
 
 

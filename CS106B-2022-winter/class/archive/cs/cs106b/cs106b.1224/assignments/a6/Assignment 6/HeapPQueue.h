@@ -117,6 +117,7 @@ private:
      * TODO: Delete this comment before submitting.
      */
 
+    void expandArray();
 
 
     /* By default, C++ will let you copy objects. The problem is that the default copy

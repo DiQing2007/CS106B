@@ -97,6 +97,9 @@ private:
      */
 
 
+    HashFunction<std::string> hashFuction;
+    int elemsNumbers;
+    int slotNumbers;
 
 
     /* Internal shenanigans to make this play well with C++. */

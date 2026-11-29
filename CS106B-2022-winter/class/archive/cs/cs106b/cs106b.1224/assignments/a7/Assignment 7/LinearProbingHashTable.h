@@ -97,8 +97,10 @@ private:
      *
      * TODO: Delete this comment before submitting.
      */
+    HashFunction<std::string> hashFunction;
 
-
+    int elementNumbers = 0;
+    int slotNmbers = 0;
 
 
     /* Internal shenanigans to make this play well with C++. */

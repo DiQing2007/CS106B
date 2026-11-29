@@ -2,44 +2,100 @@
 using namespace std;
 
 LinearProbingHashTable::LinearProbingHashTable(HashFunction<string> hashFn) {
-    /* TODO: Delete this comment and the next line, then implement this function. */
-    (void) hashFn;
+    this->hashFunction = hashFn;
+    int numSlots = this->hashFunction.numSlots();
+    this->slotNmbers = numSlots;
+    this->elems = new Slot[numSlots];
+    for (int i = 0; i < numSlots; ++i) {
+        this->elems[i] = Slot{"", SlotType::EMPTY};
+    }
 }
 
 LinearProbingHashTable::~LinearProbingHashTable() {
-    /* TODO: Delete this comment, then implement this function. */
+    delete[] this->elems;
+    this->elems = nullptr;
 }
 
 int LinearProbingHashTable::size() const {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    return -1;
+    return this->elementNumbers;
 }
 
 bool LinearProbingHashTable::isEmpty() const {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    return false;
+    return this->elementNumbers == 0;
 }
 
 bool LinearProbingHashTable::insert(const string& elem) {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashNumber = this->hashFunction(elem);
+    int Isbone = -1;
+    if(this->contains(elem)) {
+        return false;
+    }
+    for(int i = 0; i < this->slotNmbers; ++i) {
+        if(Isbone == -1 && this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::TOMBSTONE) {
+            Isbone = (hashNumber + i) % this->slotNmbers;
+        }
+        if(Isbone == -1 && this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::EMPTY) {
+            this->elems[(hashNumber + i) % this->slotNmbers].value = elem;
+            this->elems[(hashNumber + i) % this->slotNmbers].type = SlotType::FILLED;
+            this->elementNumbers++;
+            return true;
+        }
+    }
+    if(Isbone != -1) {
+        this->elems[Isbone].value = elem;
+        this->elems[Isbone].type = SlotType::FILLED;
+        this->elementNumbers++;
+        return true;
+    }
     return false;
 }
 
 bool LinearProbingHashTable::contains(const string& elem) const {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashNumber = this->hashFunction(elem);
+    for(int i = 0; i < this->slotNmbers; ++i) {
+        if(this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::EMPTY) {
+            return false;
+        }
+        else if(this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::FILLED) {
+            if(this->elems[(hashNumber + i) % this->slotNmbers].value == elem) {
+                return true;
+            }
+        }
+    }
     return false;
 }
 
 bool LinearProbingHashTable::remove(const string& elem) {
-    /* TODO: Delete this comment and the next lines, then implement this function. */
-    (void) elem;
+    int hashNumber = this->hashFunction(elem);
+    for(int i = 0; i < this->slotNmbers; ++i) {
+        if(this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::EMPTY) {
+            return false;
+        }
+        else if(this->elems[(hashNumber + i) % this->slotNmbers].type == SlotType::FILLED && this->elems[(hashNumber + i) % this->slotNmbers].value == elem) {
+            this->elems[(hashNumber + i) % this->slotNmbers].type = SlotType::TOMBSTONE;
+            this->elementNumbers--;
+            return true;
+        }
+    }
     return false;
 }
 
 void LinearProbingHashTable::printDebugInfo() const {
-    /* TODO: Remove this comment and implement this function. */
+    int i = 0;
+    while(i < this->slotNmbers) {
+        if(this->elems[i].type == SlotType::FILLED) {
+            cout << "this is the " << i << " index value: filled ";
+            cout << this->elems[i].value << endl;
+        }
+        else if(this->elems[i].type == SlotType::EMPTY) {
+            cout << "this is the " << i << " index value: empty " << endl;
+        }
+        else if(this->elems[i].type == SlotType::TOMBSTONE) {
+            cout << "this is the " << i << " index value: tombstone" << endl;
+        }
+        i++;
+    }
+
 }
 
 
@@ -781,7 +837,7 @@ PROVIDED_TEST("Stress Test: Inserts/searches/deletes work in expected time O(1) 
 #include "filelib.h"
 #include "Demos/Timer.h"
 PROVIDED_TEST("Stress test: Core functions do not cause stack overflows (should take at most 15 seconds)") {
-    SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
+    //SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
     const int kTableSize = 1000000;
 
     /* Create a table with 1,000,000 slots, then fill in the first 999,999 of them. */
@@ -818,7 +874,7 @@ PROVIDED_TEST("Stress test: Core functions do not cause stack overflows (should 
 
 #include <fstream>
 PROVIDED_TEST("Stress Test: Handles large workflows with little free space (should take at most fifteen seconds)") {
-    SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
+    //SHOW_ERROR("Stress test is disabled by default. To run it, comment out line " + to_string(__LINE__) + " of " + getTail(__FILE__) + ".");
 
     Vector<string> english;
     ifstream input("res/EnglishWords.txt");
