@@ -3,8 +3,8 @@
 #include "Demos/Bit.h"
 #include "GUI/MemoryDiagnostics.h"
 #include "queue.h"
-#include <string>
 #include <ostream>
+#include <string>
 
 /**
  * Type representing a node in an encoding tree. Each node stores two pointers,
@@ -18,11 +18,11 @@
  * Do not modify this type when working on this assignment.
  */
 struct EncodingTreeNode {
-    char ch;
-    EncodingTreeNode* zero;
-    EncodingTreeNode* one;
+  char ch;
+  EncodingTreeNode *zero;
+  EncodingTreeNode *one;
 
-    TRACK_ALLOCATIONS_OF(EncodingTreeNode); // For testing
+  TRACK_ALLOCATIONS_OF(EncodingTreeNode); // For testing
 };
 
 /**
@@ -31,18 +31,18 @@ struct EncodingTreeNode {
  * Do not modify this type when working on this assignment.
  */
 struct HuffmanResult {
-    Queue<Bit>  treeBits;
-    Queue<char> treeLeaves;
-    Queue<Bit>  messageBits;
+  Queue<Bit> treeBits;
+  Queue<char> treeLeaves;
+  Queue<Bit> messageBits;
 };
 
 /* For debugging purposes, you can print HuffmanResult objects to cout to see
  * what they contain.
  */
-std::ostream& operator<< (std::ostream& out, const HuffmanResult& file);
+std::ostream &operator<<(std::ostream &out, const HuffmanResult &file);
 
 /**
  * End-to-end processing routines.
  */
-HuffmanResult compress(const std::string& text);
-std::string decompress(HuffmanResult& file);
+HuffmanResult compress(const std::string &text);
+std::string decompress(HuffmanResult &file);
